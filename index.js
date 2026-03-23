@@ -17,9 +17,10 @@ const server = http.createServer(app);
 
 const PORT = process.env.PORT || 5316;
 const CLIENT_URL = process.env.CLIENT_URL || "http://localhost:5173";
+const CORS_ORIGINS = [CLIENT_URL, CLIENT_URL.replace("www.", ""), CLIENT_URL.replace("://", "://www.")].filter((v, i, a) => a.indexOf(v) === i);
 
 // Middleware
-app.use(cors({ origin: CLIENT_URL, credentials: true }));
+app.use(cors({ origin: CORS_ORIGINS, credentials: true }));
 app.use(express.json());
 
 // Routes
@@ -32,7 +33,7 @@ app.use("/api/ai", aiRoutes);
 
 // Socket.IO
 const io = new Server(server, {
-  cors: { origin: CLIENT_URL, credentials: true },
+  cors: { origin: CORS_ORIGINS, credentials: true },
 });
 setupSessionHandler(io);
 
